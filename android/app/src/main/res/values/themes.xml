@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DroneGuardian" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/dg_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorPrimary">@color/dg_accent</item>
+        <item name="colorAccent">@color/dg_accent</item>
+        <item name="android:textColorPrimary">@color/dg_text</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

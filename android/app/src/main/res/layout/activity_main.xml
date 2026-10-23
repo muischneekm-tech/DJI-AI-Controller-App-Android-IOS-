@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dg_background"
+    android:keepScreenOn="true">
+
+    <SurfaceView
+        android:id="@+id/videoView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <de.droneguard.app.ui.CorridorOverlayView
+        android:id="@+id/corridorOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="16dp"
+        android:paddingTop="14dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="14dp"
+            android:paddingTop="8dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/tvConnection"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/disconnected"
+                android:textColor="@color/dg_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSdkInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.8"
+                android:maxWidth="260dp"
+                android:text="@string/registering"
+                android:textColor="@color/dg_text_dim"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvDistance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/bg_pill"
+            android:paddingLeft="14dp"
+            android:paddingTop="6dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="6dp"
+            android:text="-- m"
+            android:textColor="@color/dg_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLevel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="10dp"
+            android:background="@drawable/bg_pill"
+            android:paddingLeft="14dp"
+            android:paddingTop="6dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="6dp"
+            android:text="CLEAR"
+            android:textColor="@color/dg_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnRth"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_button"
+            android:minWidth="0dp"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:text="RTH"
+            android:textAllCaps="false"
+            android:textColor="@color/dg_text"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <de.droneguard.app.ui.AlertBannerView
+        android:id="@+id/alertBanner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="78dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:paddingLeft="18dp"
+        android:paddingTop="8dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="18dp">
+
+        <de.droneguard.app.ui.VirtualStickView
+            android:id="@+id/leftStick"
+            android:layout_width="148dp"
+            android:layout_height="148dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="14dp"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/btnPhoto"
+                android:layout_width="118dp"
+                android:layout_height="44dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_button"
+                android:text="Foto"
+                android:textAllCaps="false"
+                android:textColor="@color/dg_text"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnGimbal"
+                android:layout_width="118dp"
+                android:layout_height="44dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_button"
+                android:text="Gimbal -45°"
+                android:textAllCaps="false"
+                android:textColor="@color/dg_text"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnPresets"
+                android:layout_width="118dp"
+                android:layout_height="44dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_button"
+                android:text="@string/presets_title"
+                android:textAllCaps="false"
+                android:textColor="@color/dg_text"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnObjects"
+                android:layout_width="118dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_button"
+                android:text="@string/objects_title"
+                android:textAllCaps="false"
+                android:textColor="@color/dg_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <de.droneguard.app.ui.VirtualStickView
+            android:id="@+id/rightStick"
+            android:layout_width="148dp"
+            android:layout_height="148dp" />
+    </LinearLayout>
+
+</FrameLayout>

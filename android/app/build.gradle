@@ -1,0 +1,98 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'de.droneguard.app'
+    compileSdk 34
+    useLibrary 'org.apache.http.legacy'
+
+    defaultConfig {
+        applicationId 'de.droneguard.app'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        multiDexEnabled true
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+
+    packaging {
+        jniLibs {
+            keepDebugSymbols += [
+                    '**/libdjivideo.so',
+                    '**/libSDKRelativeJNI.so',
+                    '**/libFlyForbid.so',
+                    '**/libduml_vision_bokeh.so',
+                    '**/libyuv2.so',
+                    '**/libGroudStation.so',
+                    '**/libFRCorkscrew.so',
+                    '**/libUpgradeVerify.so',
+                    '**/libFR.so',
+                    '**/libDJIFlySafeCore.so',
+                    '**/libdjifs_jni.so',
+                    '**/libsfjni.so',
+                    '**/libDJICommonJNI.so',
+                    '**/libDJICSDKCommon.so',
+                    '**/libDJIUpgradeCore.so',
+                    '**/libDJIUpgradeJNI.so',
+                    '**/libDJIWaypointV2Core.so',
+                    '**/libAMapSDK_MAP_v6_9_2.so',
+                    '**/libDJIMOP.so',
+                    '**/libDJISDKLOGJNI.so'
+            ]
+        }
+        resources {
+            excludes += [
+                    'META-INF/rxjava.properties',
+                    'assets/location_map_gps_locked.png',
+                    'assets/location_map_gps_3d.png'
+            ]
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.multidex:multidex:2.0.1'
+
+    implementation('com.dji:dji-sdk:4.18') {
+        exclude module: 'library-anti-distortion'
+    }
+    compileOnly 'com.dji:dji-sdk-provided:4.18'
+
+    implementation 'com.google.mlkit:object-detection:17.0.2'
+    implementation 'com.google.android.gms:play-services-tasks:18.2.0'
+
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+}

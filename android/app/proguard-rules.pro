@@ -1,0 +1,6 @@
+-keep class com.dji.** { *; }
+-keep class dji.** { *; }
+-keep class com.cySdkyc.** { *; }
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.dji.**
+-dontwarn dji.**

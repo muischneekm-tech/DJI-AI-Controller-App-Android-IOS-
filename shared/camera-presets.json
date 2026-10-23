@@ -1,0 +1,246 @@
+{
+  "_comment": "Kamera-Presets fuer DJI Mini 2 SE. Jedes Preset ist eine Liste plattformneutraler Aktionen; die Apps uebersetzen sie in MSDK-Aufrufe (Swift: DroneGuard/Camera/PresetExecutor.swift, Kotlin: CameraPresetExecutor.kt).",
+
+  "groups": [
+    { "id": "video",   "name": "Video",   "icon": "video" },
+    { "id": "photo",   "name": "Photo",   "icon": "camera" },
+    { "id": "quickshot", "name": "QuickShot", "icon": "sparkles" },
+    { "id": "gimbal",  "name": "Gimbal",  "icon": "orbit" },
+    { "id": "exposure", "name": "Belichtung", "icon": "sun" }
+  ],
+
+  "presets": [
+    {
+      "id": "video_27k_30",
+      "name": "2.7K · 30 fps",
+      "group": "video",
+      "description": "Maximale Aufloesung der Mini 2 SE. 2720x1530.",
+      "actions": [
+        { "type": "cameraMode", "value": "video" },
+        { "type": "videoResolution", "value": "2720x1530" },
+        { "type": "videoFrameRate", "value": "30" }
+      ]
+    },
+    {
+      "id": "video_27k_25",
+      "name": "2.7K · 25 fps",
+      "group": "video",
+      "description": "2.7K mit 25 fps, fuer 50p-Zeitlupen in der Nachbearbeitung.",
+      "actions": [
+        { "type": "cameraMode", "value": "video" },
+        { "type": "videoResolution", "value": "2720x1530" },
+        { "type": "videoFrameRate", "value": "25" }
+      ]
+    },
+    {
+      "id": "video_fhd_60",
+      "name": "FHD · 60 fps",
+      "group": "video",
+      "description": "1920x1080 bei 60 fps. Weiches Bild fuer schnelle Bewegungen.",
+      "actions": [
+        { "type": "cameraMode", "value": "video" },
+        { "type": "videoResolution", "value": "1920x1080" },
+        { "type": "videoFrameRate", "value": "60" }
+      ]
+    },
+    {
+      "id": "video_fhd_30",
+      "name": "FHD · 30 fps",
+      "group": "video",
+      "description": "1920x1080 bei 30 fps. Allround fuer lange Fluege.",
+      "actions": [
+        { "type": "cameraMode", "value": "video" },
+        { "type": "videoResolution", "value": "1920x1080" },
+        { "type": "videoFrameRate", "value": "30" }
+      ]
+    },
+    {
+      "id": "photo_single",
+      "name": "Einzelaufnahme",
+      "group": "photo",
+      "description": "12 MP JPEG, 4:3, normale Belichtung.",
+      "actions": [
+        { "type": "cameraMode", "value": "photo" },
+        { "type": "photoMode", "value": "single" },
+        { "type": "photoFormat", "value": "jpeg" }
+      ]
+    },
+    {
+      "id": "photo_aeb",
+      "name": "AEB Belichtungsreihe",
+      "group": "photo",
+      "description": "Belichtungsreihe gegen ueber-/unterbelichtete Szenen.",
+      "actions": [
+        { "type": "cameraMode", "value": "photo" },
+        { "type": "photoMode", "value": "aeb" },
+        { "type": "photoFormat", "value": "jpeg" }
+      ]
+    },
+    {
+      "id": "photo_timed_10",
+      "name": "Timed · 10 s",
+      "group": "photo",
+      "description": "Selbstausloeser mit 10 Sekunden.",
+      "actions": [
+        { "type": "cameraMode", "value": "photo" },
+        { "type": "photoMode", "value": "timed" },
+        { "type": "timedShotCountdown", "value": 10 },
+        { "type": "photoFormat", "value": "jpeg" }
+      ]
+    },
+    {
+      "id": "photo_pano_wide",
+      "name": "Panorama · Wide",
+      "group": "photo",
+      "description": "Weitwinkel-Panorama.",
+      "actions": [
+        { "type": "cameraMode", "value": "photo" },
+        { "type": "photoMode", "value": "panorama_wide" }
+      ]
+    },
+    {
+      "id": "photo_pano_sphere",
+      "name": "Panorama · Sphere",
+      "group": "photo",
+      "description": "360-Grad-Sphaeren-Panorama.",
+      "actions": [
+        { "type": "cameraMode", "value": "photo" },
+        { "type": "photoMode", "value": "panorama_sphere" }
+      ]
+    },
+    {
+      "id": "quickshot_rocket",
+      "name": "Rocket",
+      "group": "quickshot",
+      "description": "Kamera faehrt nach oben, Drohne steigt.",
+      "actions": [
+        { "type": "cameraMode", "value": "quickshot" },
+        { "type": "quickshotType", "value": "rocket" }
+      ]
+    },
+    {
+      "id": "quickshot_dronie",
+      "name": "Dronie",
+      "group": "quickshot",
+      "description": "Kamera zieht zurueck, Drohne fliegt weg.",
+      "actions": [
+        { "type": "cameraMode", "value": "quickshot" },
+        { "type": "quickshotType", "value": "dronie" }
+      ]
+    },
+    {
+      "id": "quickshot_helix",
+      "name": "Helix",
+      "group": "quickshot",
+      "description": "Spiralflug um ein Objekt.",
+      "actions": [
+        { "type": "cameraMode", "value": "quickshot" },
+        { "type": "quickshotType", "value": "helix" }
+      ]
+    },
+    {
+      "id": "quickshot_circle",
+      "name": "Circle",
+      "group": "quickshot",
+      "description": "Kreisflug um ein Objekt.",
+      "actions": [
+        { "type": "cameraMode", "value": "quickshot" },
+        { "type": "quickshotType", "value": "circle" }
+      ]
+    },
+    {
+      "id": "gimbal_horizon",
+      "name": "Horizont",
+      "group": "gimbal",
+      "description": "Gimbal neutral, exakt parallel zum Horizont.",
+      "actions": [
+        { "type": "gimbalMode", "value": "yaw_follow" },
+        { "type": "gimbalPitch", "value": 0 }
+      ]
+    },
+    {
+      "id": "gimbal_nadir",
+      "name": "Nadir · senkrecht",
+      "group": "gimbal",
+      "description": "Kamera zeigt direkt nach unten. Ideal fuer Kartierung.",
+      "actions": [
+        { "type": "gimbalMode", "value": "yaw_follow" },
+        { "type": "gimbalPitch", "value": -90 }
+      ]
+    },
+    {
+      "id": "gimbal_45_down",
+      "name": "45° · schraeg",
+      "group": "gimbal",
+      "description": "Kamera 45 Grad nach unten.",
+      "actions": [
+        { "type": "gimbalMode", "value": "yaw_follow" },
+        { "type": "gimbalPitch", "value": -45 }
+      ]
+    },
+    {
+      "id": "gimbal_up_30",
+      "name": "30° · nach oben",
+      "group": "gimbal",
+      "description": "Kamera 30 Grad nach oben, ideal fuer Landschaft.",
+      "actions": [
+        { "type": "gimbalMode", "value": "yaw_follow" },
+        { "type": "gimbalPitch", "value": 30 }
+      ]
+    },
+    {
+      "id": "gimbal_lock_mode",
+      "name": "Gimbal Lock (FPV)",
+      "group": "gimbal",
+      "description": "Gimbal fest auf der Drohne, reines FPV-Feeling.",
+      "actions": [
+        { "type": "gimbalMode", "value": "locked" }
+      ]
+    },
+    {
+      "id": "exposure_auto",
+      "name": "Auto",
+      "group": "exposure",
+      "description": "Automatische Belichtung und ISO.",
+      "actions": [
+        { "type": "exposureMode", "value": "auto" },
+        { "type": "whiteBalance", "value": "auto" }
+      ]
+    },
+    {
+      "id": "exposure_manual_iso100",
+      "name": "Manual · ISO 100",
+      "group": "exposure",
+      "description": "Feste Belichtung, ISO 100, 1/1000 s. So wenig Rauschen wie moeglich.",
+      "actions": [
+        { "type": "exposureMode", "value": "manual" },
+        { "type": "iso", "value": 100 },
+        { "type": "shutterSpeed", "value": "1/1000" },
+        { "type": "whiteBalance", "value": "auto" }
+      ]
+    },
+    {
+      "id": "exposure_manual_iso400",
+      "name": "Manual · ISO 400",
+      "group": "exposure",
+      "description": "Feste Belichtung, ISO 400, 1/250 s. Kompromiss aus Licht und Rauschen.",
+      "actions": [
+        { "type": "exposureMode", "value": "manual" },
+        { "type": "iso", "value": 400 },
+        { "type": "shutterSpeed", "value": "1/250" },
+        { "type": "whiteBalance", "value": "auto" }
+      ]
+    },
+    {
+      "id": "exposure_ev_plus",
+      "name": "EV +1.3",
+      "group": "exposure",
+      "description": "Belichtungskorrektur plus 1.3 Blendenstufen, alles sonst automatisch.",
+      "actions": [
+        { "type": "exposureMode", "value": "auto" },
+        { "type": "exposureCompensation", "value": 1.3 },
+        { "type": "whiteBalance", "value": "auto" }
+      ]
+    }
+  ]
+}
