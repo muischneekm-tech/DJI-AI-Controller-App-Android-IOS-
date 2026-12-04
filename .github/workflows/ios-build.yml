@@ -30,7 +30,7 @@ jobs:
     name: unsigned ipa
     # Der MSDK laesst sich nur auf einem echten Geraet testen, der
     # Simulator ist unter Windows/Linux gar nicht vorhanden.
-    runs-on: macos-14
+    runs-on: macos-latest
 
     steps:
       - name: Checkout
