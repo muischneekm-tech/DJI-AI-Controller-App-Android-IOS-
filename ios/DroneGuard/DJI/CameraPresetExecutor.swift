@@ -334,7 +334,7 @@ final class CameraPresetExecutor {
     }
 
     private func applyQuickShot(_ type: String, completion: @escaping (Error?) -> Void) {
-        guard let operator = missionControl?.activeTrackMissionOperator() else {
+        guard let trackOperator = missionControl?.activeTrackMissionOperator() else {
             completion(PresetError.unsupported("QuickShot"))
             return
         }
@@ -350,12 +350,12 @@ final class CameraPresetExecutor {
 
         // Ohne Ziel gibt der Operator einen Fehler zurueck - das ist eine
         // normale Situation, kein Absturz.
-        if let reason = operator.canStartMission(mission) {
+        if let reason = trackOperator.canStartMission(mission) {
             completion(PresetError.unsupported("QuickShot (\(reason.localizedDescription))"))
             return
         }
 
-        operator.startMission(mission) { error in
+        trackOperator.startMission(mission) { error in
             completion(error)
         }
     }
