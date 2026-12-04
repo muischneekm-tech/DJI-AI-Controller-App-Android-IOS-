@@ -1,0 +1,90 @@
+name: iOS build (unsigned .ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "shared/**"
+      - ".github/workflows/ios-build.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - "shared/**"
+      - ".github/workflows/ios-build.yml"
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: unsigned ipa
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode-Version anzeigen
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: XcodeGen und CocoaPods installieren
+        run: |
+          brew install xcodegen
+          pod --version
+
+      - name: Xcode-Projekt erzeugen
+        working-directory: ios
+        run: |
+          xcodegen generate --spec project.yml
+
+      - name: Abhaengigkeiten installieren
+        working-directory: ios
+        run: |
+          pod install --repo-update
+
+      - name: App bauen (ohne Signatur)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace DroneGuard.xcworkspace \
+            -scheme DroneGuard \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build
+
+      - name: .app in eine .ipa packen
+        working-directory: ios
+        run: |
+          set -o pipefail
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Keine .app im Build-Produktordner gefunden."
+            ls -la build/Build/Products || true
+            exit 1
+          fi
+          echo "Gefunden: $APP_PATH"
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R "$APP_PATH" ipa/Payload/
+          cd ipa
+          zip -qry "../DroneGuard-unsigned.ipa" Payload
+          cd ..
+          unzip -l DroneGuard-unsigned.ipa | head -n 30
+
+      - name: Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: DroneGuard-unsigned-ipa
+          path: ios/DroneGuard-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
