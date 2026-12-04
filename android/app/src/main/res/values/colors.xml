@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dg_background">#FF05070A</color>
+    <color name="dg_panel">#CC0D131A</color>
+    <color name="dg_panel_border">#33FFFFFF</color>
+    <color name="dg_text">#FFF2F6FA</color>
+    <color name="dg_text_dim">#FF93A1B0</color>
+    <color name="dg_accent">#FF32D3B4</color>
+    <color name="dg_warn">#FFE8A33D</color>
+    <color name="dg_critical">#FFE5484D</color>
+</resources>

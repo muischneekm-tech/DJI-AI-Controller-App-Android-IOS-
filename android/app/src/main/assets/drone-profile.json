@@ -1,0 +1,88 @@
+{
+  "_comment": "Single source of truth fuer iOS- und Android-App. Beide Apps buendeln diese Datei, damit Kameramathematik und Schwellen identisch sind.",
+
+  "aircraft": {
+    "family": "DJI Mini 2",
+    "model": "DJI Mini 2 SE",
+    "remote": "RC-N1",
+    "note": "MSDK V4 fuehrt das Mini 2 SE unter dem Produkt-Namen 'DJI Mini 2'. Es gibt keinen separaten 'Mini 2 SE'-Eintrag."
+  },
+
+  "camera": {
+    "sensor": {
+      "type": "1/2.3\" CMOS",
+      "widthMm": 6.17,
+      "heightMm": 4.55,
+      "diagonalMm": 7.67
+    },
+    "focalLengthMm": 4.255,
+    "focalLength35MmEq": 24,
+    "stillWidthPx": 4000,
+    "stillHeightPx": 3000,
+    "diagonalFovDeg": 83,
+
+    "_fov_comment": "FOV pro Seitenverhaeltnis. 16:9-Video nutzt die volle Sensorbreite (Hoehe beschnitten), 4:3-Foto den vollen Sensor.",
+
+    "aspectFov": {
+      "16:9": { "widthPx": 1920, "heightPx": 1080, "hFovDeg": 71.9, "vFovDeg": 44.3 },
+      "4:3":  { "widthPx": 4000, "heightPx": 3000, "hFovDeg": 71.9, "vFovDeg": 56.2 }
+    }
+  },
+
+  "thresholds": {
+    "_comment": "Distanzen in Metern. criticalDistM loest Brake+Hover aus, warnDistM nur die Pop-up-Warnung.",
+
+    "warnDistM": 12.0,
+    "criticalDistM": 6.0,
+    "rthDistM": 3.0,
+
+    "llmIntervalMs": 1500,
+    "llmIntervalCriticalMs": 500,
+
+    "minFrameIntervalMs": 100,
+    "maxBoxesPerFrame": 8,
+
+    "unknownObjectSizeM": 1.0,
+    "minDistanceM": 0.5,
+    "maxDistanceM": 200.0
+  },
+
+  "objectSizePriorsM": {
+    "_comment": "Realistische Hoehen in Metern, verwendet als Prior wenn der Detektor keine Klasse liefert oder die LLM keine bessere Groesse findet.",
+
+    "person": 1.7,
+    "child": 1.2,
+    "car": 1.5,
+    "truck": 3.2,
+    "bus": 3.2,
+    "motorcycle": 1.4,
+    "bicycle": 1.7,
+    "drone": 0.25,
+    "bird": 0.2,
+    "dog": 0.6,
+    "cat": 0.3,
+    "pole": 8.0,
+    "power_line": 12.0,
+    "tree": 6.0,
+    "tree_trunk": 0.4,
+    "fence": 1.8,
+    "wall": 3.0,
+    "building": 8.0,
+    "house": 6.0,
+    "rock": 1.0,
+    "balloon": 0.8,
+    "unknown": 1.0
+  },
+
+  "hazardClasses": {
+    "_comment": "Klassen, die als Kollisionsrisiko gelten. Alles andere wird nur gemeldet, aber nicht gebremst.",
+
+    "critical": [
+      "person", "child", "car", "truck", "bus", "motorcycle", "bicycle",
+      "drone", "bird", "pole", "power_line", "tree", "tree_trunk", "fence", "wall"
+    ],
+    "informational": [
+      "building", "house", "rock", "balloon", "dog", "cat", "unknown"
+    ]
+  }
+}

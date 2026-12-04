@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>DroneGuard</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+
+	<!-- Der DJI App-Key. Muss in der Datei "DJI Developer Center" fuer diese
+	     Bundle-ID registriert werden, sonst schlaegt die Registrierung fehl.
+	     LEER LASSEN und selbst eintragen - der Key wird nie im Quelltext
+	     abgelegt. -->
+	<key>DJISDKAppKey</key>
+	<string></string>
+
+	<!-- OpenRouter. Leer lassen, wenn die Erkennung nur lokal laufen soll.
+	     Alternativ auf den eigenen Relay-Server zeigen lassen
+	     (z. B. http://192.168.1.10:8787/v1), damit der Key nicht auf dem
+	     Geraet liegen muss. -->
+	<key>OpenRouterAPIKey</key>
+	<string></string>
+	<key>OpenRouterBaseURL</key>
+	<string>https://openrouter.ai/api/v1</string>
+	<key>OpenRouterModel</key>
+	<string>google/gemini-2.0-flash-001</string>
+
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Nur noetig, wenn der Relay-Server ueber http erreichbar ist. -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Wird fuer die Verbindung zum RC-N1 per Bluetooth benoetigt.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Der Standort wird fuer die Flugsicherheits-Datenbank der DJI benoetigt.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Der Standort wird fuer die Flugsicherheits-Datenbank der DJI benoetigt.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Nicht genutzt - nur von der SDK-Kompatibilitaet angefordert.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Nicht genutzt - nur von der SDK-Kompatibilitaet angefordert.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Nicht genutzt - nur von der SDK-Kompatibilitaet angefordert.</string>
+	<key>Privacy - Bluetooth Always Usage Description</key>
+	<string>Wird fuer die Verbindung zum RC-N1 per Bluetooth benoetigt.</string>
+
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UIStatusBarHidden</key>
+	<true/>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
+	<!-- Die USB-Protokolle des RC-N1. Ohne diese Eintraege erkennt iOS das
+	     Zubehoer nicht und die Verbindung zur Drohne schlaegt fehl. -->
+	<key>UISupportedExternalAccessoryProtocols</key>
+	<array>
+		<string>com.dji.video</string>
+		<string>com.dji.protocol</string>
+		<string>com.dji.common</string>
+		<string>com.dji.logiclink</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+</dict>
+</plist>
