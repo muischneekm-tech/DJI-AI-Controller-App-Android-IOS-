@@ -1,15 +1,43 @@
-# Build outputs
+# Lokale SDK-Header (DJI Mobile SDK, nur zum Nachschlagen der API gedownloadt)
+.sdk-headers/
+
+# Logs
+logs/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# iOS
+ios/Pods/
+ios/build/
+ios/DerivedData/
+ios/*.xcworkspace
+ios/*.xcodeproj
+ios/Podfile.lock
+ios/*.ipa
+ios/*.dSYM
+xcuserdata/
+*.xcuserstate
+
+# Android
 android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+android/.idea/
+android/*.iml
 *.apk
-*.ipa
-.DS_Store
+*.aab
 
-# SDK headers (large, not needed in repo)
-.sdk-headers/
-# Logs
-logs/
-# Node modules
-node_modules/
+# Keys und Konfiguration
+.env
+.env.*
+!.env.example
+data/settings.json
+secrets.properties
+google-services.json
+
+# Betriebssystem
+.DS_Store
+Thumbs.db

@@ -18,7 +18,7 @@ sealed class OpenRouterError(message: String) : Exception(message) {
 class OpenRouterClient(
     private val apiKey: String,
     private val baseUrl: String = "https://openrouter.ai/api/v1",
-    private val model: String = "google/gemini-2.0-flash-001",
+    private val model: String = "google/gemini-2.5-flash",
     private val siteUrl: String? = null,
     private val appName: String? = "DroneGuard",
     timeoutSeconds: Long = 20

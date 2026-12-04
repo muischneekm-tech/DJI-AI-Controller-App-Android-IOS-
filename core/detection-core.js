@@ -138,8 +138,9 @@ class AntiCrashController {
     const prevBraking = this.braking;
 
     if (!Number.isFinite(distanceM)) {
-      // Keine Messung -> Zustand halten, aber Streak zuruecksetzen.
-      this.criticalStreak = 0;
+      // Keine Messung -> Zustand, Bremse UND Streak halten. Ein Reset des
+      // Streaks wuerde nach der naechsten (weiterhin kritischen) Messung
+      // die Bremse fuer einen Frame loesen, ohne dass der Weg frei ist.
       this.lastReason = 'keine Messung';
       return this._result(false, 'keine Messung');
     }

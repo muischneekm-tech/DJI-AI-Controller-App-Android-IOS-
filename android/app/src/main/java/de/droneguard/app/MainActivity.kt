@@ -60,6 +60,13 @@ class MainActivity : DroneGuardActivity() {
     }
 
     private val frameExecutor = Executors.newSingleThreadExecutor()
+    // LLM-Antworten duerfen den Frame-Executor nicht blockieren, sonst steht
+    // die Erkennung waehrend der Netzwerkanfrage (bis zu 20 s).
+    private val llmExecutor = Executors.newSingleThreadExecutor()
+    private var manualPitch = 0f
+    private var manualRoll = 0f
+    private var manualYaw = 0f
+    private var manualThrottle = 0f
     private var lastFrameMs = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,6 +100,8 @@ class MainActivity : DroneGuardActivity() {
 
         antiCrash = AntiCrashCoordinator(
             thresholds = profile.thresholds,
+            fov = DroneProfile.fov(profile, "16:9"),
+            flightControl = flightControl,
             profileLookup = { DroneProfile.realHeightM(profile, it) ?: profile.thresholds.unknownObjectSizeM },
             isHazard = { DroneProfile.isHazard(profile, it) },
             onAlert = { level, reason, distance ->
@@ -116,22 +125,25 @@ class MainActivity : DroneGuardActivity() {
                 }
             },
             onBrake = { brake ->
-                runOnUiThread {
-                    if (brake) {
-                        flightControl.sendVirtualStick(0f, 0f, 0f, 0f) {}
-                    }
-                }
+                // Laeuft auf dem Frame-Executor. startBraking/stopBraking sind
+                // idempotent und halten den 20-Hz-Nullbefehl aktiv.
+                if (brake) flightControl.startBraking() else flightControl.stopBraking()
             },
             requestLlm = { jpeg, prompt, cb ->
-                frameExecutor.execute {
-                    try {
-                        val analysis = openRouter.analyze(jpeg, prompt)
-                        runOnUiThread { cb(analysis) }
+                llmExecutor.execute {
+                    val analysis = try {
+                        openRouter.analyze(jpeg, prompt)
                     } catch (e: Exception) {
-                        Log.w("DroneGuard", "LLM failed: ")
-                        runOnUiThread { cb(null) }
+                        Log.w("DroneGuard", "LLM failed: ${e.message}")
+                        null
                     }
+                    // Auswertung zurueck auf den seriellen Frame-Executor, damit
+                    // der Zustandsautomat nie gleichzeitig veraendert wird.
+                    frameExecutor.execute { cb(analysis) }
                 }
+            },
+            onReturnHomeCancelled = { text ->
+                runOnUiThread { Toast.makeText(this@MainActivity, text, Toast.LENGTH_LONG).show() }
             }
         )
 
@@ -141,8 +153,18 @@ class MainActivity : DroneGuardActivity() {
                 tvSdkInfo.text = message
                 val p = product
                 if (p is Aircraft) {
-                    aircraft = p
-                    Toast.makeText(this@MainActivity, "Drohne verbunden", Toast.LENGTH_SHORT).show()
+                    if (aircraft != p) {
+                        aircraft = p
+                        Toast.makeText(this@MainActivity, "Drohne verbunden", Toast.LENGTH_SHORT).show()
+                        // Ohne Virtual-Stick-Modus greift die Bremse nicht.
+                        flightControl.enableVirtualSticks { ok ->
+                            if (!ok) Log.w("DroneGuard", "Virtual Sticks nicht verfuegbar")
+                        }
+                    }
+                } else if (!connected) {
+                    aircraft = null
+                    flightControl.stopBraking()
+                    flightControl.disableVirtualSticks { }
                 }
             }
         }
@@ -158,8 +180,14 @@ class MainActivity : DroneGuardActivity() {
                     if (bmp == null) return@getBitmap
                     frameExecutor.execute {
                         objectDetector.detect(bmp, { detected ->
-                            val boxes = objectDetector.toBoxes(detected, bmp)
-                            antiCrash.processFrame(bmp, boxes, bmp.width, bmp.height)
+                            // ML Kit liefert das Ergebnis auf dem UI-Thread.
+                            // Auch hier auf den seriellen Frame-Executor wechseln,
+                            // sonst laeuft der Zustandsautomat parallel zur
+                            // LLM-Auswertung.
+                            frameExecutor.execute {
+                                val boxes = objectDetector.toBoxes(detected, bmp)
+                                antiCrash.processFrame(bmp, boxes, bmp.width, bmp.height)
+                            }
                         }, { })
                     }
                 }
@@ -168,21 +196,31 @@ class MainActivity : DroneGuardActivity() {
 
         findViewById<VirtualStickView>(R.id.leftStick).listener = object : VirtualStickView.Listener {
             override fun onStick(x: Float, y: Float) {
+                manualYaw = x
+                manualThrottle = -y
+                updateManualInput()
             }
         }
         findViewById<VirtualStickView>(R.id.rightStick).listener = object : VirtualStickView.Listener {
             override fun onStick(x: Float, y: Float) {
+                manualRoll = x
+                manualPitch = -y
+                updateManualInput()
             }
         }
 
         findViewById<Button>(R.id.btnPhoto).setOnClickListener { presets.shootPhoto {} }
         findViewById<Button>(R.id.btnGimbal).setOnClickListener { gimbal.rotatePitch(-45) {} }
         findViewById<Button>(R.id.btnRth).setOnClickListener {
-            if (antiCrash.controller.lastDistanceM != null &&
-                antiCrash.controller.lastDistanceM!! < profile.thresholds.rthDistM) {
+            val distance = antiCrash.controller.lastDistanceM
+            if (distance != null && distance < profile.thresholds.rthDistM) {
                 Toast.makeText(this@MainActivity, "RTH blockiert: Hindernis zu nah", Toast.LENGTH_SHORT).show()
             } else {
-                flightControl.startGoHome {}
+                antiCrash.startReturnHome { ok ->
+                    if (!ok) runOnUiThread {
+                        Toast.makeText(this@MainActivity, "RTH nicht gestartet", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
         findViewById<Button>(R.id.btnPresets).setOnClickListener {
@@ -199,9 +237,20 @@ class MainActivity : DroneGuardActivity() {
         connectionManager.register()
     }
 
+    private fun updateManualInput() {
+        if (manualPitch == 0f && manualRoll == 0f && manualYaw == 0f && manualThrottle == 0f) {
+            flightControl.releaseManualInput()
+        } else {
+            flightControl.setManualInput(manualPitch, manualRoll, manualYaw, manualThrottle)
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         videoFeed.stop()
+        flightControl.stopBraking()
+        flightControl.shutdown()
         frameExecutor.shutdown()
+        llmExecutor.shutdown()
     }
 }

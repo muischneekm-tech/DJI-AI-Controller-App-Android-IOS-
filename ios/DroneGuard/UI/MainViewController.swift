@@ -523,7 +523,7 @@ extension MainViewController: DJIConnectionManagerDelegate {
         let key = (info["OpenRouterAPIKey"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !key.isEmpty else { return nil }
         let baseURL = (info["OpenRouterBaseURL"] as? String) ?? "https://openrouter.ai/api/v1"
-        let model = (info["OpenRouterModel"] as? String) ?? "google/gemini-2.0-flash-001"
+        let model = (info["OpenRouterModel"] as? String) ?? "google/gemini-2.5-flash"
         return OpenRouterClient(apiKey: key, baseURL: baseURL, model: model)
     }
 }

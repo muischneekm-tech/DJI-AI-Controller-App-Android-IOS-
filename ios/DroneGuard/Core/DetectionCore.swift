@@ -89,8 +89,9 @@ final class AntiCrashController {
         let previousBraking = braking
 
         guard let distanceM, distanceM.isFinite else {
-            // Keine Messung: Streak zuruecksetzen, Zustand und Bremse halten.
-            criticalStreak = 0
+            // Keine Messung: Zustand, Bremse und Streak halten. Ein Reset des
+            // Streaks wuerde beim naechsten kritischen Frame die Bremse kurz
+            // loesen, ohne dass der Weg frei ist.
             lastReason = "keine Messung"
             return AntiCrashResult(level: level,
                                    braking: braking,

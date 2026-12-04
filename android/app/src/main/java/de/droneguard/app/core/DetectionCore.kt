@@ -82,6 +82,7 @@ class AntiCrashController(val thresholds: Thresholds = Thresholds()) {
         private set
     var braking: Boolean = false
         private set
+    @Volatile
     var lastDistanceM: Double? = null
         private set
     var lastReason: String? = null
@@ -94,7 +95,9 @@ class AntiCrashController(val thresholds: Thresholds = Thresholds()) {
         val previousBraking = braking
 
         if (distanceM == null || !distanceM.isFinite()) {
-            criticalStreak = 0
+            // Zustand, Bremse und Streak halten: eine fehlende Messung beweist
+            // nicht, dass der Weg frei ist. Ein Streak-Reset wuerde sonst beim
+            // naechsten kritischen Frame die Bremse kurz loesen.
             lastReason = "keine Messung"
             return AntiCrashResult(level, braking, false, false, lastReason, lastDistanceM)
         }

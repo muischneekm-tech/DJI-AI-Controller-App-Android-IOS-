@@ -37,7 +37,7 @@
 	<key>OpenRouterBaseURL</key>
 	<string>https://openrouter.ai/api/v1</string>
 	<key>OpenRouterModel</key>
-	<string>google/gemini-2.0-flash-001</string>
+	<string>google/gemini-2.5-flash</string>
 
 	<key>LSRequiresIPhoneOS</key>
 	<true/>

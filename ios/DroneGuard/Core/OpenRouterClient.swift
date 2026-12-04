@@ -3,6 +3,7 @@ import Foundation
 /// Fehler des OpenRouter-Zugriffs.
 enum OpenRouterError: LocalizedError {
     case notConfigured
+    case invalidBaseURL
     case badResponse(Int, String)
     case invalidPayload
     case emptyResponse
@@ -11,6 +12,8 @@ enum OpenRouterError: LocalizedError {
         switch self {
         case .notConfigured:
             return "Kein OpenRouter-Schluessel hinterlegt."
+        case .invalidBaseURL:
+            return "OpenRouter-Basis-URL ist ungueltig."
         case .badResponse(let code, let body):
             return "OpenRouter antwortete mit HTTP \(code): \(body.prefix(200))"
         case .invalidPayload:
@@ -43,7 +46,7 @@ final class OpenRouterClient {
 
     init(apiKey: String,
          baseURL: String = "https://openrouter.ai/api/v1",
-         model: String = "google/gemini-2.0-flash-001",
+         model: String = "google/gemini-2.5-flash",
          siteURL: String? = nil,
          appName: String? = "DroneGuard",
          timeout: TimeInterval = 20) {
@@ -85,7 +88,10 @@ final class OpenRouterClient {
             "response_format": ["type": "json_object"],
         ]
 
-        var request = URLRequest(url: URL(string: "\(baseURL)/chat/completions")!)
+        guard let endpoint = URL(string: "\(baseURL)/chat/completions") else {
+            throw OpenRouterError.invalidBaseURL
+        }
+        var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")

@@ -133,6 +133,11 @@ test('AntiCrashController: fehlende Messung haelt Zustand und Bremse', () => {
   // Bremse bleibt aktiv: solange die Messung fehlt, ist nicht bewiesen,
   // dass der Weg frei ist. Die Drohne schwebt weiter, statt vorwaerts zu fliegen.
   assert.equal(r.braking, true, 'fehlende Messung darf die Bremse nicht loesen');
+
+  // Nach der Luecke ist das Hindernis noch immer 3 m entfernt.
+  // Die Bremse darf auch im naechsten Frame nicht kurz wegfallen.
+  assert.equal(c.update(3).braking, true, 'Bremse bleibt nach der Luecke aktiv');
+  assert.equal(c.update(3).braking, true, 'Bremse bleibt dauerhaft aktiv');
 });
 
 test('AntiCrashController: reset setzt alles zurueck', () => {
