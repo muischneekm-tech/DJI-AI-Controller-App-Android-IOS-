@@ -114,7 +114,7 @@ final class GimbalService: NSObject {
 
 extension GimbalService: DJIGimbalDelegate {
 
-    func gimbal(_ gimbal: DJIGimbal, didUpdateState state: DJIGimbalState) {
+    func gimbal(_ gimbal: DJIGimbal, didUpdate state: DJIGimbalState) {
         let pitch = Double(state.attitudeInDegrees.pitch)
         guard abs(pitch - pitchDegrees) > 0.5 else { return }
         pitchDegrees = pitch

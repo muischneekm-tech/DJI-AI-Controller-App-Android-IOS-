@@ -113,12 +113,10 @@ final class AntiCrashCoordinator {
         lock.unlock()
 
         guard due else {
-            CVPixelBufferRelease(buffer)
             return
         }
 
         queue.async { [weak self] in
-            defer { CVPixelBufferRelease(buffer) }
             self?.process(buffer: buffer, width: Int(width), height: Int(height))
         }
     }

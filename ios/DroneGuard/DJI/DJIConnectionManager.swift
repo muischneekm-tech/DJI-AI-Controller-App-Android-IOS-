@@ -55,7 +55,7 @@ final class DJIConnectionManager: NSObject {
 
     /// Startet die Registrierung. Der Key kommt aus der Info.plist.
     func startRegistration() {
-        DJISDKManager.registerApp(withDelegate: self)
+        DJISDKManager.registerApp(with: self)
     }
 
     /// Startet die Verbindung zur Drohne ueber die USB-Verbindung am RC-N1.
@@ -106,5 +106,9 @@ extension DJIConnectionManager: DJISDKManagerDelegate {
             self.product = product
             self.delegate?.djiProductDidChange(product: product)
         }
+    }
+
+    func didUpdateDatabaseDownloadProgress(_ progress: Progress) {
+        // Fortschrittsanzeige kann hier optional erfolgen
     }
 }

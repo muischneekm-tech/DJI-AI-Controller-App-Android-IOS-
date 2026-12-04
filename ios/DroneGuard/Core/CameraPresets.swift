@@ -44,7 +44,7 @@ struct CameraPresetLibrary {
     let presets: [CameraPreset]
 
     static func load(from bundle: Bundle = .main) -> CameraPresetLibrary {
-        let groups: [PresetGroup] = []
+        var groups: [PresetGroup] = []
         var presets: [CameraPreset] = []
 
         if let url = bundle.url(forResource: "camera-presets", withExtension: "json"),

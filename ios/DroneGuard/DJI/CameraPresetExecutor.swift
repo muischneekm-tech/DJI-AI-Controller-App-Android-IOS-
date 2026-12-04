@@ -65,7 +65,7 @@ final class CameraPresetExecutor {
 
             perform(action) { error in
                 if let error {
-                    DispatchQueue.main.async { completion(error) }
+                    DispatchQueue.main.async { completion(error.localizedDescription) }
                     return
                 }
                 step()
@@ -91,7 +91,7 @@ final class CameraPresetExecutor {
             // Die Bildrate wird mit der Aufloesung gemeinsam gesetzt. Hier
             // wird ein Platzhalter benutzt, wenn die Bildrate nicht
             // mitkommt - die eigentliche Bildrate setzt die naechste Aktion.
-            let frameRate = Self.frameRate(for: "30")
+            let frameRate = Self.frameRate(for: "30") ?? .raw30
             let settings = DJICameraVideoResolutionAndFrameRate(resolution: resolution, frameRate: frameRate)
             withCamera({ camera in
                 camera.setVideoResolutionAndFrameRate(settings) { error in
@@ -350,12 +350,12 @@ final class CameraPresetExecutor {
 
         // Ohne Ziel gibt der Operator einen Fehler zurueck - das ist eine
         // normale Situation, kein Absturz.
-        if let reason = trackOperator.canStartMission(mission) {
+        if let reason = trackOperator.canStart(mission) {
             completion(PresetError.unsupported("QuickShot (\(reason.localizedDescription))"))
             return
         }
 
-        trackOperator.startMission(mission) { error in
+        trackOperator.start(mission) { error in
             completion(error)
         }
     }
