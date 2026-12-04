@@ -23,8 +23,10 @@ configs:
 
 settings:
   base:
-    SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    # Swift-Version nicht festlegen - Xcode verwendet den Standard des
+    # installierten Xcode (macOS-latest = Xcode 15+). SWIFT_VERSION "5.0"
+    # verursacht auf neueren Xcode-Buildern Build-Fehler.
     ENABLE_BITCODE: NO
     CLANG_ENABLE_MODULES: YES
     CLANG_ENABLE_OBJC_ARC: YES

@@ -78,8 +78,8 @@
 	<true/>
 	<key>UIStatusBarHidden</key>
 	<true/>
-	<key>UIStatusBarStyle</key>
-	<string>UIStatusBarStyleLightContent</string>
+	<!-- UIStatusBarStyle entfernt: deprecated seit iOS 13, verursacht auf
+	     neueren Xcode-Buildern Build-Warnungen/Fehler. -->
 	<!-- Die USB-Protokolle des RC-N1. Ohne diese Eintraege erkennt iOS das
 	     Zubehoer nicht und die Verbindung zur Drohne schlaegt fehl. -->
 	<key>UISupportedExternalAccessoryProtocols</key>
