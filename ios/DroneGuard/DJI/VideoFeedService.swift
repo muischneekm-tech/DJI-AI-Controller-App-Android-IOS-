@@ -126,9 +126,7 @@ final class VideoFeedService: NSObject {
 
     private func handleFrame(_ buffer: CVPixelBuffer, width: Int32, height: Int32) {
         guard let onFrame else { return }
-        // Der Buffer ist nur waehrend dieses Aufrufs gueltig. Wir behalten
-        // ihn fuer die Analyse-Queue.
-        CVPixelBufferRetain(buffer)
+        // Der Buffer ist nur waehrend dieses Aufrufs gueltig.
         onFrame(buffer, width, height)
     }
 }
