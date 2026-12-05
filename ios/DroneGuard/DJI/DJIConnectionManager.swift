@@ -69,7 +69,7 @@ final class DJIConnectionManager: NSObject {
 
 extension DJIConnectionManager: DJISDKManagerDelegate {
 
-    func appRegistered(withError error: Error?) {
+    func appRegisteredWithError(_ error: Error?) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             if let error {
