@@ -15,10 +15,14 @@ import DJISDK
 ///
 /// Bei kritischem Abstand wird gebremst (die Drohne schwebt). Laeuft die
 /// Rueckkehr und steht ein Hindernis im Weg, wird die Rueckkehr abgebrochen.
-final class AntiCrashCoordinator {
+///
+/// Alle gemeinsam genutzten Zustande laufen ueber die serielle Queue
+/// `queue` und sind deshalb threadsicher. Die Klasse ist als
+/// `@unchecked Sendable` markiert, da die Queue den Zugriff serialisiert.
+final class AntiCrashCoordinator: @unchecked Sendable {
 
     /// Der aktuelle Zustand, fuer die Anzeige.
-    struct State {
+    struct State: Sendable {
         var level: AlertLevel = .clear
         var distanceM: Double?
         var label: String?
@@ -48,8 +52,9 @@ final class AntiCrashCoordinator {
     private let gimbalService: GimbalService
     private let llmClient: OpenRouterClient?
 
+    /// Serielle Queue: alle gemeinsamen Zustande werden hierauf
+    /// zugegriffen, daher ist keine zusatzliche Sperre noetig.
     private let queue = DispatchQueue(label: "de.droneguard.detection", qos: .userInitiated)
-    private let lock = NSLock()
 
     private var lastFrameTime: CFAbsoluteTime = 0
     private var lastLLMRequest: CFAbsoluteTime = 0
@@ -62,7 +67,7 @@ final class AntiCrashCoordinator {
 
     /// Die zuletzt gemessene lokale Distanz, damit eine spaetere
     /// LLM-Antwort noch einmal ausgewertet werden kann.
-    private struct LocalMeasurement {
+    private struct LocalMeasurement: Sendable {
         var distanceM: Double
         var confidence: Double
     }
@@ -71,16 +76,11 @@ final class AntiCrashCoordinator {
     private var returningHome = false
 
     /// `true`, solange die Drohne auf dem Rueckweg ist.
-    ///
-    /// Der Rueckweg kann von der Erkennung abgebrochen werden, deshalb wird
-    /// der Zustand unter dem Lock gelesen und geschrieben.
     var isReturningHome: Bool {
-        lock.lock(); defer { lock.unlock() }
-        return returningHome
+        queue.sync { returningHome }
     }
 
-    /// Der aktuelle Zustand fuer die Anzeige. Wird nur auf dem Main-Thread
-    /// verändert.
+    /// Der aktuelle Zustand fuer die Anzeige.
     private(set) var state = State()
 
     init(profile: DroneProfile,
@@ -99,22 +99,17 @@ final class AntiCrashCoordinator {
     // MARK: - Frame-Eingang
 
     /// Nimmt einen Frame aus dem Video-Feed entgegen.
-    ///
-    /// Der Aufrufer uebergibt das Eigentum am Buffer: wird der Frame
-    /// verworfen (zu frueh), wird er hier freigegeben, sonst uebernimmt die
-    /// Analyse-Queue.
     func handleFrame(_ buffer: CVPixelBuffer, width: Int32, height: Int32) {
         let now = CFAbsoluteTimeGetCurrent()
         let minInterval = Double(controller.thresholds.minFrameIntervalMs) / 1000
 
-        lock.lock()
-        let due = now - lastFrameTime >= minInterval
-        if due { lastFrameTime = now }
-        lock.unlock()
-
-        guard due else {
-            return
+        let due: Bool = queue.sync {
+            let due = now - lastFrameTime >= minInterval
+            if due { lastFrameTime = now }
+            return due
         }
+
+        guard due else { return }
 
         queue.async { [weak self] in
             self?.process(buffer: buffer, width: Int(width), height: Int(height))
@@ -128,27 +123,23 @@ final class AntiCrashCoordinator {
         let corridor = corridorRect(width: width, height: height)
         let relevant = detections.filter { isInCorridor($0, corridor: corridor) }
 
-        lock.lock()
-        let llm = lastLlmNearest
-        lock.unlock()
+        let llm: LlmDetection? = queue.sync { lastLlmNearest }
 
         // Lokale Distanz aus dem groessten Kandidaten im Fluchtweg.
         var local: LocalMeasurement?
         if let best = relevant.first {
             let prior = sizePriorMeters()
             if let distance = DistanceEstimator.estimateDistance(box: best.box,
-                                                                frameHeightPx: Double(height),
-                                                                vFovDeg: profile.fov(forAspectRatio: "16:9").vFovDeg,
-                                                                realHeightM: prior,
-                                                                minM: controller.thresholds.minDistanceM,
-                                                                maxM: controller.thresholds.maxDistanceM) {
+                                                                 frameHeightPx: Double(height),
+                                                                 vFovDeg: profile.fov(forAspectRatio: "16:9").vFovDeg,
+                                                                 realHeightM: prior,
+                                                                 minM: controller.thresholds.minDistanceM,
+                                                                 maxM: controller.thresholds.maxDistanceM) {
                 local = LocalMeasurement(distanceM: distance, confidence: best.confidence)
             }
         }
 
-        lock.lock()
-        lastLocal = local
-        lock.unlock()
+        queue.sync { lastLocal = local }
 
         evaluate(local: local, llm: llm)
 
@@ -183,9 +174,7 @@ final class AntiCrashCoordinator {
             cancelReturnHomeForObstacle(label: label, distanceM: result.distanceM)
         }
 
-        lock.lock()
-        let summary = lastLlmSummary
-        lock.unlock()
+        let summary: String? = queue.sync { lastLlmSummary }
 
         let newState = State(level: result.level,
                              distanceM: result.distanceM,
@@ -211,25 +200,22 @@ final class AntiCrashCoordinator {
     private func requestLLMIfDue(buffer: CVPixelBuffer, width: Int, height: Int, detections: [LocalDetection]) {
         guard let client = llmClient, client.isConfigured else { return }
 
-        lock.lock()
-        if llmInFlight {
-            lock.unlock()
-            return
+        let shouldRun: Bool = queue.sync {
+            if llmInFlight { return false }
+            let now = CFAbsoluteTimeGetCurrent()
+            let intervalMs = controller.level == .critical
+                ? controller.thresholds.llmIntervalCriticalMs
+                : controller.thresholds.llmIntervalMs
+            guard now - lastLLMRequest >= Double(intervalMs) / 1000 else { return false }
+            lastLLMRequest = now
+            llmInFlight = true
+            return true
         }
-        let now = CFAbsoluteTimeGetCurrent()
-        let intervalMs = controller.level == .critical
-            ? controller.thresholds.llmIntervalCriticalMs
-            : controller.thresholds.llmIntervalMs
-        guard now - lastLLMRequest >= Double(intervalMs) / 1000 else {
-            lock.unlock()
-            return
-        }
-        lastLLMRequest = now
-        llmInFlight = true
-        lock.unlock()
+
+        guard shouldRun else { return }
 
         guard let jpeg = FrameEncoder.jpegBase64(from: buffer) else {
-            lock.lock(); llmInFlight = false; lock.unlock()
+            queue.sync { llmInFlight = false }
             return
         }
 
@@ -254,28 +240,26 @@ final class AntiCrashCoordinator {
             } catch {
                 NSLog("[DroneGuard] LLM-Anfrage fehlgeschlagen: \(error.localizedDescription)")
             }
-            self.lock.lock()
-            self.llmInFlight = false
-            self.lock.unlock()
+            self.queue.sync { self.llmInFlight = false }
         }
     }
 
     private func applyLLMResult(_ analysis: VisionAnalysis) {
-        lock.lock()
-        lastLlmNearest = analysis.nearest
-        lastLlmObjects = analysis.objects
-        lastLlmSummary = analysis.summary.isEmpty ? nil : analysis.summary
+        queue.sync {
+            lastLlmNearest = analysis.nearest
+            lastLlmObjects = analysis.objects
+            lastLlmSummary = analysis.summary.isEmpty ? nil : analysis.summary
+        }
+
         let llm = analysis.nearest
-        let local = lastLocal
-        lock.unlock()
+        let local: LocalMeasurement? = queue.sync { lastLocal }
 
         evaluate(local: local, llm: llm)
     }
 
     /// Die zuletzt vom LLM gemeldete Objekte (fuer die Anzeige).
     var knownObjects: [LlmDetection] {
-        lock.lock(); defer { lock.unlock() }
-        return lastLlmObjects
+        queue.sync { lastLlmObjects }
     }
 
     // MARK: - Rueckkehr
@@ -297,9 +281,7 @@ final class AntiCrashCoordinator {
     }
 
     private func setReturningHome(_ value: Bool) {
-        lock.lock()
-        returningHome = value
-        lock.unlock()
+        queue.sync { returningHome = value }
     }
 
     private func cancelReturnHomeForObstacle(label: String?, distanceM: Double?) {
@@ -319,11 +301,11 @@ final class AntiCrashCoordinator {
     func reset() {
         controller.reset()
         flightControl.stopBraking()
-        lock.lock()
-        lastLocal = nil
-        lastLlmNearest = nil
-        lastLlmObjects = []
-        lock.unlock()
+        queue.sync {
+            lastLocal = nil
+            lastLlmNearest = nil
+            lastLlmObjects = []
+        }
         state = State()
     }
 
@@ -359,9 +341,7 @@ final class AntiCrashCoordinator {
     /// Objekt gemeldet hat. Ohne LLM-Antwort greift der Klassen-Prior der
     /// Profildatei, danach ein neutraler Wert.
     private func sizePriorMeters() -> Double {
-        lock.lock()
-        let nearest = lastLlmNearest
-        lock.unlock()
+        let nearest: LlmDetection? = queue.sync { lastLlmNearest }
 
         if let nearest {
             if let height = nearest.realHeightM, height > 0 { return height }
